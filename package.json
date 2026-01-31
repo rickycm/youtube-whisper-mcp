@@ -1,0 +1,16 @@
+{
+  "name": "youtube-whisper-mcp",
+  "version": "1.0.0",
+  "description": "YouTube Video Summarizer using Whisper for speech-to-text",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "axios": "^1.6.0",
+    "child_process": "^1.0.2"
+  }
+}
