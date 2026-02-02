@@ -38,6 +38,27 @@ function execCommand(command, args) {
   });
 }
 
+// Clean up all audio-related files, keep only text files
+function cleanupAudioFiles(audioPath) {
+  const basePath = audioPath.replace(/\.[^.]+$/, ''); // Remove extension
+  
+  // Delete all files with the same base name (all audio formats + whisper outputs)
+  const files = fs.readdirSync(path.dirname(audioPath));
+  const baseName = path.basename(basePath);
+  
+  files.forEach(file => {
+    if (file.startsWith(baseName)) {
+      const filePath = path.join(path.dirname(audioPath), file);
+      try {
+        fs.unlinkSync(filePath);
+        console.log(`🗑️ Deleted: ${file}`);
+      } catch (err) {
+        console.log(`⚠️ Could not delete ${file}: ${err.message}`);
+      }
+    }
+  });
+}
+
 // Download YouTube audio using yt-dlp
 async function downloadAudio(youtubeUrl, outputPath) {
   console.log('📥 Downloading audio from YouTube...');
@@ -140,16 +161,8 @@ server.tool(
         full_transcript: transcript.slice(0, 5000) // Limit to 5000 chars
       };
 
-      // Cleanup
-      fs.unlinkSync(audioPath);
-      const jsonPath = audioPath.replace('.mp3', '.json');
-      if (fs.existsSync(jsonPath)) {
-        fs.unlinkSync(jsonPath);
-      }
-      const srtPath = audioPath.replace('.mp3', '.srt');
-      if (fs.existsSync(srtPath)) {
-        fs.unlinkSync(srtPath);
-      }
+      // Cleanup - delete all audio files, keep only text results
+      cleanupAudioFiles(audioPath);
 
       return {
         content: [{
@@ -159,9 +172,7 @@ server.tool(
       };
     } catch (error) {
       // Cleanup on error
-      if (fs.existsSync(audioPath)) {
-        fs.unlinkSync(audioPath);
-      }
+      cleanupAudioFiles(audioPath);
 
       return {
         content: [{
@@ -205,12 +216,8 @@ server.tool(
         character_count: transcript.length
       };
 
-      // Cleanup
-      fs.unlinkSync(audioPath);
-      const jsonPath = audioPath.replace('.mp3', '.json');
-      if (fs.existsSync(jsonPath)) {
-        fs.unlinkSync(jsonPath);
-      }
+      // Cleanup - delete all audio files, keep only text results
+      cleanupAudioFiles(audioPath);
 
       return {
         content: [{
@@ -219,9 +226,8 @@ server.tool(
         }]
       };
     } catch (error) {
-      if (fs.existsSync(audioPath)) {
-        fs.unlinkSync(audioPath);
-      }
+      // Cleanup on error
+      cleanupAudioFiles(audioPath);
 
       return {
         content: [{
